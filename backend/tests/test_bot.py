@@ -1,6 +1,7 @@
 """Bot wiring and channel post rendering tests (no network)."""
 
 from app.bot import keyboards
+from app.core.config import settings
 from app.bot.handlers import router
 from app.models import Anime, Genre
 from app.services.posting import render_anime_caption, render_episode_caption
@@ -13,11 +14,22 @@ def test_bot_router_registers():
     assert router.message.handlers or router.callback_query.handlers
 
 
-def test_main_menu_keyboard_has_webapp_link():
+def test_main_menu_keyboard_has_webapp_link(monkeypatch):
+    # https URL -> Mini App button is shown.
+    monkeypatch.setattr(settings, "miniapp_url", "https://app.example.com")
     markup = keyboards.main_menu()
     buttons = [button for row in markup["inline_keyboard"] for button in row]
     assert any("url" in button for button in buttons)
     assert any(button.get("callback_data") == "check_sub" for row in keyboards.subscribe_keyboard([])["inline_keyboard"] for button in row)
+
+
+def test_localhost_miniapp_link_is_hidden(monkeypatch):
+    # Telegram rejects localhost URLs, so the button must be left out.
+    monkeypatch.setattr(settings, "miniapp_url", "http://localhost:3000")
+    assert keyboards.has_public_miniapp() is False
+    markup = keyboards.main_menu()
+    buttons = [button for row in markup["inline_keyboard"] for button in row]
+    assert not any("url" in button for button in buttons)
 
 
 def test_anime_caption_contains_metadata():

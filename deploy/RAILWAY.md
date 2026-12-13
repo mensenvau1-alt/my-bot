@@ -23,10 +23,11 @@ Railway deploys from GitHub. Push this branch to `mensenvau1-alt/my-bot` (`main`
 
 Settings:
 
-- **Root Directory**: `backend`
-- **Build**: Dockerfile (`backend/Dockerfile`)
-- **Watch Paths**: `backend/**`
+- **Root Directory**: leave it empty. The root `Dockerfile` and `railway.json` build the API.
+- **Watch Paths**: `backend/**`, `Dockerfile`, `railway.json`
 - **Networking**: **Generate Domain** (HTTPS).
+
+(You can also set **Root Directory** to `backend`; that folder has its own `railway.json`.)
 
 Variables:
 
@@ -102,13 +103,15 @@ After the domain exists, put it into `ADMIN_URL` on the `api` service.
 
 ## Common build error
 
-`Build > Build image: Railpack failed to prepare the build` means the service builds from the repository
-root. The root has three apps and no root Dockerfile. Fix it in the service settings:
+`Build > Build image: Railpack failed to prepare the build` means Railway used the Railpack builder instead of Docker.
+The repository root now has a `Dockerfile` and a `railway.json`, so a service with an empty Root Directory
+builds the API. If the old deploy still fails, check:
 
-- **Settings → Source → Root Directory** = `backend` (or `frontend`, or `admin`).
-- Each of those folders has a `railway.json` that selects its Dockerfile and healthcheck.
+- **Settings → Build → Builder** = `Dockerfile`.
+- **Settings → Source → Root Directory** is empty for the API service.
+- The `miniapp` and `admin` services must set Root Directory to `frontend` and `admin`.
 
-Then press **Redeploy**. A service that keeps the root directory empty cannot be built.
+Then press **Redeploy**.
 
 ## Notes
 

@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.bot import admin_keyboards
-from app.bot.keyboards import miniapp_url
+from app.bot.keyboards import has_public_miniapp, miniapp_url
 from app.core.logging import get_logger
 from app.i18n import normalize_language, t
 from app.models import Anime, Episode
@@ -34,12 +34,16 @@ def episode_caption(anime: Anime, episode: Episode, lang: str | None = "uz") -> 
     return "\n".join(lines)
 
 
-def episode_markup(anime: Anime, lang: str | None = "uz") -> dict:
+def episode_markup(anime: Anime, lang: str | None = "uz") -> dict | None:
+    """App and share buttons. Telegram rejects localhost URLs, so skip them until the app is public."""
+    if not has_public_miniapp():
+        return None
+    url = miniapp_url(anime.slug)
     return {
         "inline_keyboard": [
-            [{"text": t(lang, "ep_open_app"), "url": miniapp_url(anime.slug)}],
+            [{"text": t(lang, "ep_open_app"), "url": url}],
             [{"text": t(lang, "ep_share"),
-              "url": f"https://t.me/share/url?url={miniapp_url(anime.slug)}&text={_escape(anime.title)}"}],
+              "url": f"https://t.me/share/url?url={url}&text={_escape(anime.title)}"}],
         ]
     }
 

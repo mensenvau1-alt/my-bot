@@ -38,7 +38,11 @@ def render_anime_caption(anime: Anime) -> str:
 
 
 def anime_markup(anime: Anime) -> dict:
-    url = f"{settings.miniapp_url}?anime={anime.slug}" if settings.miniapp_url else f"https://t.me/{settings.bot_username}"
+    # Telegram rejects localhost URLs, so fall back to the bot link until the app is public.
+    from app.bot.keyboards import has_public_miniapp
+
+    url = (f"{settings.miniapp_url.rstrip('/')}?anime={anime.slug}" if has_public_miniapp()
+           else f"https://t.me/{settings.bot_username}")
     return {
         "inline_keyboard": [
             [{"text": "▶️ Watch now", "url": url}],

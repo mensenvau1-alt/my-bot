@@ -1,7 +1,7 @@
 """Keyboards for the admin upload flow in the Telegram bot."""
 from __future__ import annotations
 
-from app.bot.keyboards import miniapp_url
+from app.bot.keyboards import has_public_miniapp, miniapp_url
 
 
 def admin_menu() -> dict:
@@ -68,7 +68,8 @@ def after_episode_saved(anime_id: int, has_next: bool = True) -> dict:
         {"text": "✅ Yuklashni tugatish", "callback_data": "up:finish"},
     ])
     rows.append([{"text": "❌ Bekor qilish (keyin davom etish mumkin)", "callback_data": "up:cancel"}])
-    rows.append([{"text": "🌐 Mini Appda ko'rish", "url": miniapp_url()}])
+    if has_public_miniapp():
+        rows.append([{"text": "🌐 Mini Appda ko'rish", "url": miniapp_url()}])
     return {"inline_keyboard": rows}
 
 

@@ -7,6 +7,14 @@ from app.core.config import settings
 from app.i18n import LANGUAGE_LABELS, t
 
 
+def has_public_miniapp() -> bool:
+    """Telegram rejects localhost and plain HTTP URLs in inline buttons."""
+    host = settings.miniapp_url.strip().lower()
+    if not host.startswith("https://"):
+        return False
+    return not any(part in host for part in ("localhost", "127.0.0.1", "0.0.0.0"))
+
+
 def miniapp_url(anime_slug: str | None = None) -> str:
     base = settings.miniapp_url.rstrip("/")
     return f"{base}?anime={quote(anime_slug)}" if anime_slug else base
@@ -35,8 +43,9 @@ def main_menu(lang: str | None = None, is_admin: bool = False) -> dict:
             {"text": t(lang, "btn_notifications"), "callback_data": "notifications"},
             {"text": t(lang, "btn_language"), "callback_data": "lang"},
         ],
-        [{"text": t(lang, "btn_open_app", app=settings.app_name), "url": miniapp_url()}],
     ]
+    if has_public_miniapp():
+        rows.append([{"text": t(lang, "btn_open_app", app=settings.app_name), "url": miniapp_url()}])
     if is_admin:
         rows.insert(0, [{"text": t(lang, "btn_admin"), "callback_data": "adm:menu"}])
     return {"inline_keyboard": rows}
@@ -68,14 +77,16 @@ def subscribe_keyboard(channels: list[dict], lang: str | None = None) -> dict:
 def anime_keyboard(anime_id: int, is_favorite: bool, page: int = 0, slug: str | None = None,
                    share_text: str = "", episodes_count: int = 0, lang: str | None = None) -> dict:
     fav_text = t(lang, "btn_remove_fav" if is_favorite else "btn_add_fav")
-    share_url = ("https://t.me/share/url?url="
-                 f"{quote(miniapp_url(slug) if slug else 'https://t.me')}&text={quote(share_text)}")
+    public = has_public_miniapp()
+    share_target = miniapp_url(slug) if public else f"https://t.me/{settings.bot_username}"
+    share_url = f"https://t.me/share/url?url={quote(share_target)}&text={quote(share_text)}"
     rows = []
     if episodes_count:
         rows.append([{"text": t(lang, "btn_episodes", count=episodes_count),
                       "callback_data": f"eps:{anime_id}:0"}])
+    if public:
+        rows.append([{"text": t(lang, "btn_watch_app"), "url": miniapp_url(slug)}])
     rows += [
-        [{"text": t(lang, "btn_watch_app"), "url": miniapp_url(slug)}],
         [{"text": fav_text, "callback_data": f"fav:{anime_id}:{page}"}],
         [{"text": t(lang, "btn_share"), "url": share_url}],
         [{"text": t(lang, "btn_back_catalog"), "callback_data": f"catalog:{page}"}],

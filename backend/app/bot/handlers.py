@@ -174,6 +174,9 @@ async def cmd_help(message: Message, db_user: User):
 @router.message(Command("app"))
 async def cmd_app(message: Message, db_user: User):
     lang = lang_of(db_user)
+    if not keyboards.has_public_miniapp():
+        await message.answer(t(lang, "app_unavailable"), reply_markup=keyboards.back_menu(lang))
+        return
     await message.answer(
         t(lang, "app_open", app=settings.app_name),
         reply_markup={"inline_keyboard": [[{"text": t(lang, "open_mini_app"), "url": keyboards.miniapp_url()}]]},
@@ -515,13 +518,15 @@ async def profile(event: Message | CallbackQuery, db_session, db_user: User):
         f"🌐 <b>{t(lang, 'btn_language')}:</b> {db_user.language or 'uz'}\n"
         f"{t(lang, 'profile_joined')} {db_user.created_at.strftime('%d %b %Y')}"
     )
-    markup = {"inline_keyboard": [
+    rows = [
         [{"text": t(lang, "btn_favorites"), "callback_data": "favs:0"},
          {"text": t(lang, "btn_referral"), "callback_data": "referral"}],
         [{"text": t(lang, "btn_language"), "callback_data": "lang"}],
-        [{"text": t(lang, "btn_open_app_short"), "url": keyboards.miniapp_url()}],
-        [{"text": t(lang, "btn_main_menu"), "callback_data": "menu"}],
-    ]}
+    ]
+    if keyboards.has_public_miniapp():
+        rows.append([{"text": t(lang, "btn_open_app_short"), "url": keyboards.miniapp_url()}])
+    rows.append([{"text": t(lang, "btn_main_menu"), "callback_data": "menu"}])
+    markup = {"inline_keyboard": rows}
     if isinstance(event, CallbackQuery):
         await event.answer()
         await event.message.edit_text(text, reply_markup=markup)
