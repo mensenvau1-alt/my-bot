@@ -9,10 +9,7 @@ from app.i18n import LANGUAGE_LABELS, t
 
 def has_public_miniapp() -> bool:
     """Telegram rejects localhost and plain HTTP URLs in inline buttons."""
-    host = settings.miniapp_url.strip().lower()
-    if not host.startswith("https://"):
-        return False
-    return not any(part in host for part in ("localhost", "127.0.0.1", "0.0.0.0"))
+    return settings.miniapp_is_public
 
 
 def miniapp_url(anime_slug: str | None = None) -> str:

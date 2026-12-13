@@ -121,6 +121,21 @@ async def set_webhook() -> bool:
     return True
 
 
+async def set_menu_button() -> bool:
+    """Open the Mini App from the chat menu button (no BotFather step needed)."""
+    if not settings.bot_token or not settings.miniapp_is_public:
+        return False
+    await call("setChatMenuButton", {
+        "menu_button": {
+            "type": "web_app",
+            "text": settings.app_name,
+            "web_app": {"url": settings.miniapp_url.rstrip("/")},
+        }
+    })
+    log.info("Menu button set to %s", settings.miniapp_url)
+    return True
+
+
 async def delete_webhook() -> bool:
     await call("deleteWebhook", {"drop_pending_updates": False})
     return True

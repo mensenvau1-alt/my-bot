@@ -43,6 +43,12 @@ async def lifespan(app: FastAPI):
         except Exception:  # noqa: BLE001
             log.exception("Could not set Telegram webhook")
 
+    if settings.bot_token:
+        try:
+            await telegram.set_menu_button()
+        except Exception:  # noqa: BLE001
+            log.exception("Could not set the Telegram menu button")
+
     if settings.app_env.lower() not in {"test", "testing"}:
         from app.tasks.scheduler import start_scheduler, stop_scheduler
 

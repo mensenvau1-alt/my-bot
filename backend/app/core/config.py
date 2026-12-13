@@ -59,6 +59,14 @@ class Settings(BaseSettings):
         return value.strip().lstrip("@")
 
     @property
+    def miniapp_is_public(self) -> bool:
+        """Telegram rejects localhost and plain HTTP URLs in buttons and the menu."""
+        host = self.miniapp_url.strip().lower()
+        if not host.startswith("https://"):
+            return False
+        return not any(part in host for part in ("localhost", "127.0.0.1", "0.0.0.0"))
+
+    @property
     def is_production(self) -> bool:
         return self.app_env.lower() == "production"
 

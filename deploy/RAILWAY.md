@@ -87,12 +87,13 @@ After the domain exists, put it into `ADMIN_URL` on the `api` service.
 
 ## 6. Telegram
 
-1. BotFather → `/setmenubutton` (or `/newapp`) → `@AniVerse_dubbing_bot` → button text `AniVerse` → Mini App URL = the `miniapp` domain.
-2. Restart the `api` service after `BACKEND_URL`, `MINIAPP_URL` and `ADMIN_URL` are set. The webhook is registered on start:
-
-   `https://<api domain>/api/bot/webhook/<WEBHOOK_SECRET>`
-
+1. Set `MINIAPP_URL` on the `api` service to the `miniapp` domain (https, no trailing slash), then **Restart** the service.
+2. On start the API does three things:
+   - registers the webhook (`https://<api domain>/api/bot/webhook/<WEBHOOK_SECRET>`);
+   - sets the chat menu button to the Mini App (`setChatMenuButton`), so BotFather is not needed;
+   - hides app buttons while the URL is not a public https address.
 3. Open the bot, press `/start`. The language picker must appear on the first open.
+4. Optional: BotFather → `/setmenubutton` if you want a different button text.
 
 ## 7. Checks
 
