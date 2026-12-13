@@ -62,17 +62,25 @@ async def send_episode_video(bot: Bot, chat_id: int, episode: Episode, anime: An
             await bot.send_document(chat_id, episode.telegram_file_id, caption=caption,
                                     parse_mode="HTML", reply_markup=markup)
         else:
-            await bot.send_video(
-                chat_id,
-                episode.telegram_file_id,
-                caption=caption,
-                parse_mode="HTML",
-                reply_markup=markup,
-                supports_streaming=True,
-                duration=episode.telegram_duration or None,
-                width=episode.telegram_width,
-                height=episode.telegram_height,
-            )
+            try:
+                await bot.send_video(
+                    chat_id,
+                    episode.telegram_file_id,
+                    caption=caption,
+                    parse_mode="HTML",
+                    reply_markup=markup,
+                    supports_streaming=True,
+                    duration=episode.telegram_duration or None,
+                    width=episode.telegram_width,
+                    height=episode.telegram_height,
+                )
+            except TelegramBadRequest as exc:
+                # Very large videos may be refused as video; the same file_id works as a document.
+                if "too big" not in str(exc).lower():
+                    raise
+                log.info("Video %s too big for sendVideo, retrying as document", episode.id)
+                await bot.send_document(chat_id, episode.telegram_file_id, caption=caption,
+                                        parse_mode="HTML", reply_markup=markup)
         return True
     except TelegramForbiddenError:
         log.info("User %s blocked the bot", chat_id)

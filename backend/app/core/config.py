@@ -32,8 +32,10 @@ class Settings(BaseSettings):
     # Optional self-hosted Bot API server (https://github.com/tdlib/telegram-bot-api)
     # Set it to raise the 50 MB cloud limit up to 2000 MB.
     telegram_local_api_url: str = ""
-    # Max size of a video accepted by the bot upload flow (cloud API: 50 MB).
-    video_max_mb: int = 50
+    # Max size of a video stored by the bot. The bot never uploads the file: it stores the
+    # Telegram file_id and replays it, so Telegram's 50 MB upload rule does not apply.
+    # Telegram keeps files up to 2000 MB.
+    video_max_mb: int = 2000
 
     database_url: str = "sqlite+aiosqlite:///./animeverse.db"
     redis_url: str = ""
@@ -76,10 +78,8 @@ class Settings(BaseSettings):
 
     @property
     def video_limit_mb(self) -> int:
-        """Cloud Bot API allows 50 MB per sent file; a local Bot API server allows 2000 MB."""
-        if self.telegram_local_api_url:
-            return max(self.video_max_mb, 2000)
-        return min(self.video_max_mb, 50)
+        """Size cap for one video. Telegram stores files up to 2000 MB."""
+        return max(1, min(self.video_max_mb, 2000))
 
 
 @lru_cache

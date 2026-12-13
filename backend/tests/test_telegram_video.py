@@ -131,13 +131,26 @@ def test_extract_media_rejects_wrong_format_and_oversize():
     media, error = extract_media(message)
     assert media is None and "video emas" in error
 
+    # Telegram stores files up to 2000 MB and the bot only saves the file_id.
     big_video = SimpleNamespace(
         file_id="BIG", file_unique_id="BIGU", file_name="huge.mp4", mime_type="video/mp4",
-        file_size=500 * 1024 * 1024, duration=60, width=1, height=1, thumbnail=None,
+        file_size=2500 * 1024 * 1024, duration=60, width=1, height=1, thumbnail=None,
     )
     media, error = extract_media(SimpleNamespace(video=big_video, document=None, animation=None,
                                                  forward_origin=None))
     assert media is None and "juda katta" in error
+
+
+def test_extract_media_accepts_large_video():
+    # 1.5 GB is above the 50 MB upload rule, but no upload happens: only the file_id is stored.
+    large = SimpleNamespace(
+        file_id="LARGE", file_unique_id="LARGEU", file_name="episode.mp4", mime_type="video/mp4",
+        file_size=1500 * 1024 * 1024, duration=5400, width=1920, height=1080, thumbnail=None,
+    )
+    media, error = extract_media(SimpleNamespace(video=large, document=None, animation=None,
+                                                 forward_origin=None))
+    assert error is None
+    assert media.file_size == 1500 * 1024 * 1024
 
 
 def test_extract_media_protected_forward():

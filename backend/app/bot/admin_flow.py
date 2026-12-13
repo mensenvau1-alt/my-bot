@@ -111,8 +111,7 @@ async def cb_admin_stats(callback: CallbackQuery, db_user: User, db_session: Asy
         f"🎬 Anime: <b>{anime_count}</b>\n"
         f"📺 Qismlar: <b>{episode_count}</b>\n"
         f"📱 Telegram videolar: <b>{telegram_videos}</b>\n"
-        f"💾 Video chegarasi: <b>{settings.video_limit_mb} MB</b>"
-        + (" (Local Bot API)" if settings.telegram_local_api_url else " (cloud Bot API)"),
+        f"💾 Video chegarasi: <b>{settings.video_limit_mb} MB</b> (file_id, yuklashsiz)",
         reply_markup=admin_keyboards.admin_menu(),
     )
 

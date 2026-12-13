@@ -346,13 +346,15 @@ What was built:
 | Mini App / admin not broken | Episode JSON adds `storage`, `has_telegram_video`, `telegram_link`; Mini App shows a Telegram badge and opens the deep link; admin episode list marks Telegram videos | API smoke test; both frontend builds pass |
 | `file_id` stays private | Raw `file_id` is not exposed in the public API; only the deep link is | API smoke test shows no `telegram_file_id` key |
 
-Size limit check (requested):
+Size limit (updated after a user question):
 
-- Cloud Bot API: about 50 MB per sent file. Default `VIDEO_MAX_MB=50`; the bot explains the limit.
-- Local Bot API server: up to 2000 MB. Set `TELEGRAM_LOCAL_API_URL`; the limit then becomes
-  `max(VIDEO_MAX_MB, 2000)`. The upload code is unchanged.
-- Conclusion: **a Local Bot API server is not required** for videos up to ~50 MB. It is required only for
-  larger files.
+- The 50 MB figure in the Telegram docs is the **upload** limit. The bot uploads nothing: it stores the
+  Telegram `file_id` and replays it. Telegram's reference says files sent by `file_id` have no size limit,
+  and users can send videos up to 2 GB (4 GB with Premium).
+- So `VIDEO_MAX_MB` now defaults to **2000**, and `video_limit_mb` is capped at 2000 in every setup.
+- Playback falls back from `sendVideo` to `sendDocument` with the same `file_id` when a very large video
+  is refused as a video message.
+- A Local Bot API server (`TELEGRAM_LOCAL_API_URL`) is now optional and not needed for size.
 
 Checks run:
 

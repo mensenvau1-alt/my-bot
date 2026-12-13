@@ -11,12 +11,11 @@ VIDEO_EXTENSIONS = (".mp4", ".mkv", ".webm", ".avi", ".mov", ".m4v", ".mpeg", ".
 
 def _size_error(size: int | None) -> str:
     limit = settings.video_limit_mb
-    where = "local Bot API server" if settings.telegram_local_api_url else "cloud Bot API"
     return (
         "⚠️ <b>Video hajmi juda katta.</b>\n\n"
         f"Fayl: <b>{human_size(size)}</b>\n"
-        f"Ruxsat etilgan chegara: <b>{limit} MB</b> ({where}).\n\n"
-        "Kattaroq fayllar uchun Local Bot API Server ulang yoki videoni siqib qayta yuboring."
+        f"Ruxsat etilgan chegara: <b>{limit} MB</b>.\n\n"
+        "Videoni siqib qayta yuboring. Bot faylni o‘zi yuklamaydi: Telegram file_id saqlanadi."
     )
 
 

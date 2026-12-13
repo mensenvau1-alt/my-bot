@@ -146,20 +146,18 @@ Playback: a user opens **📺 Qismlar** in the bot or follows `https://t.me/<bot
 the video by its stored `file_id`. The Mini App shows a **Telegram** badge and opens this link. The `file_id`
 is never sent to browsers or the public API.
 
-### Video size limits and the Local Bot API server
+### Video size limit
 
-| Setup | Max size per sent video |
-|---|---|
-| Cloud Bot API (default) | about 50 MB |
-| Local Bot API server (`TELEGRAM_LOCAL_API_URL`) | up to 2000 MB |
+The bot accepts videos up to **2000 MB** (`VIDEO_MAX_MB=2000`, changeable). The 50 MB number in the Telegram
+docs is the **upload** limit: a bot that posts file bytes can send only 50 MB. This bot never uploads the file.
+It saves the Telegram `file_id` and later sends that same file again by `file_id`. Telegram's reference says
+files sent this way have no size limit, and a user can send videos up to 2 GB (4 GB with Premium).
 
-`VIDEO_MAX_MB=50` sets the cloud limit known to the bot. When `TELEGRAM_LOCAL_API_URL` is set, the limit
-becomes the larger of `VIDEO_MAX_MB` and 2000 MB.
+If Telegram still refuses a very large video as a video message, the bot sends the same `file_id` as a
+document instead, so playback keeps working.
 
-A Local Bot API server is only needed for videos above ~50 MB. It is optional; the upload flow is the same.
-See [telegram-bot-api](https://github.com/tdlib/telegram-bot-api) for the server. Then set, for example:
-`TELEGRAM_LOCAL_API_URL=http://localhost:8081`, `TELEGRAM_API_ID=…`, `TELEGRAM_API_HASH=…` in the server
-configuration, and use `BOT_POLLING=true` with `python -m app.bot.worker`.
+A Local Bot API server (`TELEGRAM_LOCAL_API_URL`) is optional and no longer needed for size. Use it only if
+you want unlimited-size downloads. See [telegram-bot-api](https://github.com/tdlib/telegram-bot-api).
 
 If Telegram protects the forwarded content (restricted forwarding/saving), the bot explains that the video
 cannot be stored and asks for another file. If Telegram does not deliver a video, the bot says so instead of
