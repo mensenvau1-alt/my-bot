@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+backend/*.db
+backend/test_*.db
+backend/test_uploads/
+
+# Node
+node_modules/
+dist/
+*.local
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Uploads (seed images are kept)
+backend/uploads/posters/*
+!backend/uploads/posters/.gitkeep
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+animeverse.db

@@ -1,0 +1,9 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+test_*.db
+*.db
+.env
+uploads/posters/*
