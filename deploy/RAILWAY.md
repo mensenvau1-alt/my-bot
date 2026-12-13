@@ -100,6 +100,16 @@ After the domain exists, put it into `ADMIN_URL` on the `api` service.
 - `https://<admin domain>/` → admin login page opens.
 - Bot `/start` answers, and the Mini App opens inside Telegram.
 
+## Common build error
+
+`Build > Build image: Railpack failed to prepare the build` means the service builds from the repository
+root. The root has three apps and no root Dockerfile. Fix it in the service settings:
+
+- **Settings → Source → Root Directory** = `backend` (or `frontend`, or `admin`).
+- Each of those folders has a `railway.json` that selects its Dockerfile and healthcheck.
+
+Then press **Redeploy**. A service that keeps the root directory empty cannot be built.
+
 ## Notes
 
 - The old polling start (`python -m app.bot.worker`) is for local development only.
